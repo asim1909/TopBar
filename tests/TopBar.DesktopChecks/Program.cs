@@ -26,6 +26,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args is ["--profile", var path]) return PortableCheck.Measure(path);
         var application = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         application.DispatcherUnhandledException += (_, e) =>
         {
@@ -69,8 +70,8 @@ internal static class Program
             var p = window.PointToScreen(new Point(x, y));
             return WindowFromPoint(new System.Drawing.Point((int)p.X, (int)p.Y)) == handle;
         }
-        Check(Hit(204, 16), "Centre accepts clicks");
-        Check(!Hit(2, 2) && !Hit(204, 80) && !Hit(133, 1), "Transparent pixels pass clicks");
+        Check(Hit(240, 16), "Centre accepts clicks");
+        Check(!Hit(2, 2) && !Hit(240, 80) && !Hit(169, 1), "Transparent pixels pass clicks");
         CheckSize(pill, 144, 34);
         Save(pill, output, "Idle");
         model.Enter();
@@ -81,9 +82,19 @@ internal static class Program
         Check(GetForegroundWindow() == foreground, "Preview preserves focus");
         Invoke(window, "OpenButton");
         await Task.Delay(520);
-        CheckSize(pill, 408, 172);
-        Check(model.State == BarState.Expanded && Hit(204, 120), "Click command opens panel");
+        CheckSize(pill, 480, 304);
+        Check(model.State == BarState.Expanded && Hit(240, 120), "Click command opens panel");
         Save(pill, output, "Expanded");
+        var tabs = ((StackPanel)window.FindName("Navigation")).Children.OfType<Button>().ToList();
+        Check(tabs.Count == 8, "All eight default tools available");
+        foreach (var tab in tabs.Skip(1).Append(tabs[0]))
+        {
+            var peer = new ButtonAutomationPeer(tab);
+            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)!).Invoke();
+            await Task.Delay(360);
+            Check(System.Windows.Automation.AutomationProperties.GetItemStatus(tab) == "Selected", tab.Name);
+            Save(pill, output, tab.Name);
+        }
         Invoke(window, "CollapseButton");
         await Task.Delay(400);
         CheckSize(pill, 144, 34);
@@ -94,7 +105,7 @@ internal static class Program
         await Task.Delay(65);
         model.Open();
         await Task.Delay(420);
-        CheckSize(pill, 408, 172);
+        CheckSize(pill, 480, 304);
         model.Hide();
         Check(!window.IsVisible, "Hide removes the window");
         model.Open();

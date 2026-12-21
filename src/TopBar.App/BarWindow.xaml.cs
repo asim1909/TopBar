@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using TopBar.Core;
+using TopBar.Infrastructure;
 using TopBar.Services;
 using TopBar.Widgets;
 
@@ -28,14 +29,22 @@ public partial class BarWindow : Window
         InitializeComponent();
         DataContext = clock;
         OpenButton.DataContext = bar;
-        _motion = new BarMotion(Shell, Rest, Peek, Details);
+        _motion = new BarMotion(Shell, Rest, CompactLayer, Details);
+        ConnectPanels();
         _dwell.Tick += (_, _) =>
         {
             _dwell.Stop();
             if (Shell.IsMouseOver && !Options.IsOpen) _bar.Dwell();
         };
         _bar.PropertyChanged += BarStateChanged;
-        IsVisibleChanged += (_, _) => RestartClock();
+        IsVisibleChanged += (_, _) =>
+        {
+            if (_disposed) return;
+            RestartClock();
+            if (IsVisible) ReadPower();
+            else _powerPoll.Stop();
+            _media.SetVisible(IsVisible && (!_settings.Disabled.Contains(Widget.Media) || !_settings.Disabled.Contains(Widget.Quick)));
+        };
         Deactivated += (_, _) =>
         {
             if (!Options.IsOpen) _bar.Collapse();
@@ -43,6 +52,7 @@ public partial class BarWindow : Window
         SystemParameters.StaticPropertyChanged += ParametersChanged;
         SystemEvents.DisplaySettingsChanged += DisplayChanged;
         SystemEvents.TimeChanged += ClockChanged;
+        SystemEvents.UserPreferenceChanged += PaletteChanged;
         SystemEvents.PowerModeChanged += PowerChanged;
         DpiChanged += (_, _) => Dispatcher.InvokeAsync(Position);
         Position();
@@ -51,13 +61,22 @@ public partial class BarWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        _foreground = new ForegroundReturn((HwndSource)PresentationSource.FromVisual(this));
+        _source = (HwndSource)PresentationSource.FromVisual(this);
+        _source.AddHook(WindowMessage);
+        _productivity.Attach(this);
+        _foreground = new ForegroundReturn(_source);
         _foreground.Attach();
+        ApplyPreferences();
     }
 
     private void Position()
     {
-        // WorkArea and WPF coordinates here are both primary-display DIPs.
+        if (_source != null)
+        {
+            Desktop.Place(_source.Handle, _settings.Display, Width, Height, _settings.X, _settings.Y,
+                System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX);
+            return;
+        }
         var area = SystemParameters.WorkArea;
         Left = area.Left + (area.Width - Width) / 2;
         Top = area.Top + 8;
@@ -69,6 +88,7 @@ public partial class BarWindow : Window
     private void PowerChanged(object sender, PowerModeChangedEventArgs e)
     {
         if (e.Mode == PowerModes.Resume) Dispatcher.InvokeAsync(RestartClock);
+        Dispatcher.InvokeAsync(() => { if (IsVisible) ReadPower(); });
     }
 
     private void ParametersChanged(object? sender, PropertyChangedEventArgs e)
@@ -91,10 +111,12 @@ public partial class BarWindow : Window
     {
         if (args.PropertyName != nameof(BarViewModel.State)) return;
         _dwell.Stop();
+        _hideTimer.Stop();
         var state = _bar.State;
         if (state == BarState.Hidden)
         {
             Hide();
+            _painted = null;
             _motion.Show(BarState.Idle, instant: true);
             return;
         }
@@ -105,10 +127,11 @@ public partial class BarWindow : Window
         OpenButton.IsHitTestVisible = !expanded;
         Details.IsHitTestVisible = expanded;
         Details.IsEnabled = expanded;
-        _motion.Show(state);
+        RenderState();
         if (expanded)
         {
             if (!IsVisible) Show();
+            if (_lead != null) SelectPage(_lead.Page, false);
             Activate();
             if (IsActive) CollapseButton.Focus();
         }
@@ -121,13 +144,15 @@ public partial class BarWindow : Window
 
     private void PointerEntered(object sender, MouseEventArgs e)
     {
-        if (!Options.IsOpen && _bar.Enter()) _dwell.Start();
+        _hideTimer.Stop();
+        if (!Options.IsOpen && !_dragging && _bar.Enter()) _dwell.Start();
     }
 
     private void PointerLeft(object sender, MouseEventArgs e)
     {
         _dwell.Stop();
         _bar.Leave();
+        RenderState();
     }
 
     private void HandleKey(object sender, KeyEventArgs e)
@@ -196,6 +221,13 @@ public partial class BarWindow : Window
         SystemEvents.TimeChanged -= ClockChanged;
         SystemEvents.PowerModeChanged -= PowerChanged;
         _dwell.Stop();
+        SystemEvents.UserPreferenceChanged -= PaletteChanged;
+        if (_source is { IsDisposed: false })
+        {
+            Desktop.ChangeHotkey(_source.Handle, '\0');
+            _source.RemoveHook(WindowMessage);
+        }
+        DisposePanels();
         _foreground?.Dispose();
         _minutes.Dispose();
         base.OnClosed(e);

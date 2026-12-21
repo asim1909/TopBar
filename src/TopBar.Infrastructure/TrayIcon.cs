@@ -19,12 +19,13 @@ public sealed class TrayIcon : IDisposable
     private bool _expanded;
     private bool _disposed;
 
-    public TrayIcon(Action open, Action collapse, Action hide, Action exit)
+    public TrayIcon(Action open, Action collapse, Action hide, Action exit, Action settings)
     {
         _toggle.Click += (_, _) => (_expanded ? collapse : open)();
         _hide.Click += (_, _) => hide();
         _menu.Items.Add(_toggle);
         _menu.Items.Add(_hide);
+        _menu.Items.Add("&Settings", null, (_, _) => settings());
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add("E&xit TopBar", null, (_, _) => exit());
 
@@ -39,11 +40,22 @@ public sealed class TrayIcon : IDisposable
         _tray.Visible = true;
     }
 
+    private bool _enabled = true;
+    private bool _hidden;
+
+    public void SetEnabled(bool enabled)
+    {
+        _enabled = enabled;
+        _tray.Visible = _enabled || _hidden;
+    }
+
     public void Update(bool visible, bool expanded)
     {
         if (_disposed) return;
 
         _expanded = visible && expanded;
+        _hidden = !visible;
+        _tray.Visible = _enabled || _hidden;
         _toggle.Text = !visible ? "&Show TopBar" : _expanded ? "&Collapse" : "&Open TopBar";
         _hide.Available = visible;
         _tray.Text = "TopBar • Click to open";

@@ -1,0 +1,127 @@
+<UserControl x:Class="TopBar.Productivity.ClipboardPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
+             Foreground="{DynamicResource Primary}" Background="Transparent">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/TopBar.Productivity;component/PanelStyles.xaml"/>
+    </UserControl.Resources>
+    <Grid Margin="12,4">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HistoryEnabled}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <Border CornerRadius="21" Background="{DynamicResource Inset}" Width="42" Height="42">
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" FontSize="20"/>
+            </Border>
+            <TextBlock FontSize="18" FontWeight="SemiBold" Text="Clipboard history is off" TextAlignment="Center"
+                       Margin="0,8,0,5"/>
+            <TextBlock TextWrapping="Wrap" TextAlignment="Center" FontSize="13" Foreground="{DynamicResource Muted}"
+                       LineHeight="18" MaxWidth="352"
+                       Text="Allow TopBar to keep new text and images in memory until you turn it off or quit. Copies may include secrets."/>
+            <Button Style="{StaticResource PillButton}" Background="{DynamicResource Accent}"
+                    Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center" Padding="18,0"
+                    Margin="0,14,0,0" Content="Allow for this session" Command="{Binding EnableHistoryCommand}"/>
+            <TextBlock Text="{Binding ClipStatus}" Style="{StaticResource Caption}" TextAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HistoryEnabled}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <DockPanel Margin="4,0,4,6">
+                <Button DockPanel.Dock="Right" Content="Turn off" Style="{StaticResource PillButton}"
+                        Command="{Binding DisableHistoryCommand}" ToolTip="Stop and clear all items, including pins"/>
+                <Button DockPanel.Dock="Right" Content="Clear" Style="{StaticResource PillButton}" Margin="0,0,6,0"
+                        Command="{Binding ClearHistoryCommand}" ToolTip="Clear all TopBar history, including pins"/>
+                <TextBlock Text="Limit" Style="{StaticResource Caption}" Margin="0,0,4,0"/>
+                <Button Style="{StaticResource IconButton}" Content="&#xE738;" Command="{Binding DecreaseLimitCommand}"
+                        ToolTip="Decrease history limit"/>
+                <TextBlock Text="{Binding HistoryLimit}" Width="22" TextAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+                <Button Style="{StaticResource IconButton}" Content="&#xE710;" Command="{Binding IncreaseLimitCommand}"
+                        ToolTip="Increase history limit"/>
+                <TextBlock Text="{Binding ClipStatus}" Style="{StaticResource Caption}" Margin="6,0"
+                           ToolTip="{Binding ClipStatus}" AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+            <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Clips.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Style="{StaticResource Glyph}" FontSize="26" Text="&#xE77F;"/>
+                <TextBlock Text="Ready for your next copy" FontWeight="SemiBold" FontSize="16"
+                           Margin="0,10,0,6" HorizontalAlignment="Center"/>
+                <TextBlock Text="History stays in memory for this session." Style="{StaticResource Caption}"/>
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Clips}" AutomationProperties.Name="Clipboard history">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ShelfRow}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="&#xE8C8;" Style="{StaticResource IconButton}"
+                                            ToolTip="Copy to clipboard" CommandParameter="{Binding}"
+                                            Command="{Binding DataContext.CopyClipCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                    <Button DockPanel.Dock="Right" CommandParameter="{Binding}"
+                                            Command="{Binding DataContext.TogglePinCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
+                                                <Setter Property="ToolTip" Value="Pin until cleared or turned off"/>
+                                                <Setter Property="Content" Value="&#xE718;"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Pinned}" Value="True">
+                                                        <Setter Property="ToolTip" Value="Unpin"/>
+                                                        <Setter Property="Content" Value="&#xE77A;"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <Grid Width="32" Height="32" Margin="0,0,12,0">
+                                        <TextBlock x:Name="TextGlyph" Style="{StaticResource Glyph}" Visibility="Collapsed"
+                                                   Text="&#xE8D2;"/>
+                                        <Image x:Name="Thumbnail" Source="{Binding Image}" Stretch="Uniform"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding Preview}" Margin="0,0,8,0" VerticalAlignment="Center"
+                                               FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Image}" Value="{x:Null}">
+                                    <Setter TargetName="Thumbnail" Property="Visibility" Value="Collapsed"/>
+                                    <Setter TargetName="TextGlyph" Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

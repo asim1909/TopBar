@@ -7,15 +7,19 @@ namespace TopBar.App;
 /// <summary>Transitions replace prior clocks and sample their current, on-screen values.</summary>
 internal sealed class BarMotion(Pill shell, FrameworkElement rest, FrameworkElement peek, FrameworkElement details)
 {
+    public double Speed { get; set; } = 1;
+    public bool Reduce { get; set; }
+
     public void Show(BarState state, bool instant = false)
     {
         var (width, height, duration) = state switch
         {
-            BarState.Expanded => (408d, 172d, 280),
+            BarState.Expanded => (480d, 304d, 280),
             BarState.Compact => (236d, 42d, 150),
             _ => (144d, 34d, 220)
         };
-        if (instant || !SystemParameters.ClientAreaAnimation)
+        duration = (int)(duration / Speed);
+        if (instant || Reduce || !SystemParameters.ClientAreaAnimation)
             duration = 0;
 
         Animate(shell, FrameworkElement.WidthProperty, width, duration);

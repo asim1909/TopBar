@@ -1,0 +1,120 @@
+<UserControl x:Class="TopBar.Focus.FocusPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource Primary}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+             UseLayoutRounding="True" Focusable="False">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/TopBar.Focus;component/FocusStyles.xaml"/>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="5"/>
+            <RowDefinition Height="54"/>
+        </Grid.RowDefinitions>
+        <ListBox Style="{StaticResource SelectorStrip}" ItemsSource="{Binding Modes}"
+                 SelectedIndex="{Binding Mode, Mode=TwoWay}" IsEnabled="{Binding CanConfigure}"
+                 AutomationProperties.Name="Timer mode" ToolTipService.ShowOnDisabled="True"
+                 ToolTip="Choose a timer mode. Reset first to change an active timer."/>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="178"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Margin="1,-4,12,0">
+                <Viewbox Height="65" MaxWidth="215" HorizontalAlignment="Left" StretchDirection="DownOnly">
+                    <TextBlock Text="{Binding Remaining}" Typography.NumeralAlignment="Tabular"
+                               FontSize="52" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+                </Viewbox>
+                <TextBlock Text="{Binding Status}" Margin="3,0,0,0" Foreground="{DynamicResource Muted}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowEditor}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <StackPanel Orientation="Horizontal">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowEditor}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <RepeatButton Style="{StaticResource RoundAction}" Content="−" Delay="300" Interval="65"
+                                  Command="{Binding AdjustCommand}" CommandParameter="-" Height="28"
+                                  AutomationProperties.Name="Subtract one minute"/>
+                    <TextBlock Text="{Binding CustomMinutes, StringFormat={}{0} min}" Width="72"
+                               VerticalAlignment="Center" TextAlignment="Center"/>
+                    <RepeatButton Style="{StaticResource RoundAction}" Content="+" Delay="300" Interval="65"
+                                  Command="{Binding AdjustCommand}" CommandParameter="+" Height="28"
+                                  AutomationProperties.Name="Add one minute"/>
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource PrimaryAction}" Command="{Binding ToggleTimerCommand}"
+                        AutomationProperties.Name="{Binding ToggleLabel}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding TimerGlyph}" FontFamily="Segoe Fluent Icons" FontSize="15"
+                                   VerticalAlignment="Center" Margin="0,0,9,0"/>
+                        <TextBlock Text="{Binding ToggleLabel}"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource RoundAction}" Command="{Binding ResetCommand}"
+                        Content="&#xE72C;" FontFamily="Segoe Fluent Icons" Margin="10,0,0,0" FontSize="16"
+                        AutomationProperties.Name="Reset timer" ToolTip="Reset timer"/>
+            </StackPanel>
+        </Grid>
+        <ProgressBar Grid.Row="2" Value="{Binding Progress, Mode=OneWay}" Minimum="0" Maximum="1"
+                     AutomationProperties.Name="Elapsed time">
+            <ProgressBar.Template>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid Name="PART_Track" Height="5">
+                        <Border Background="{DynamicResource Track}" CornerRadius="3"/>
+                        <Border Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="3"
+                                Background="{DynamicResource Accent}"/>
+                    </Grid>
+                </ControlTemplate>
+            </ProgressBar.Template>
+        </ProgressBar>
+        <Grid Grid.Row="3">
+            <CheckBox HorizontalAlignment="Left" VerticalAlignment="Center" IsChecked="{Binding BreakReminders}"
+                      AutomationProperties.Name="Break reminders" Foreground="{DynamicResource Muted}" Cursor="Hand"
+                      ToolTip="Suggest a break after each 25-minute session, with a long break every fourth session">
+                <CheckBox.Template>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal">
+                            <Border x:Name="Switch" Width="34" Height="20" BorderBrush="{DynamicResource Muted}" BorderThickness="1"
+                                    Background="{DynamicResource Inset}" CornerRadius="10" Margin="0,0,9,0">
+                                <Ellipse x:Name="Knob" Fill="{DynamicResource Primary}" Width="12" Height="12"
+                                         HorizontalAlignment="Left" Margin="3,0"/>
+                            </Border>
+                            <TextBlock Text="Break reminders" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Switch" Property="Background" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Switch" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource AccentInk}"/>
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Switch" Property="BorderBrush" Value="{DynamicResource Primary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </CheckBox.Template>
+            </CheckBox>
+            <TextBlock Text="{Binding SessionSummary}" Foreground="{DynamicResource Muted}"
+                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </Grid>
+    </Grid>
+</UserControl>

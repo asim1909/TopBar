@@ -44,6 +44,9 @@ jobs:
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:RestorePackagesWithLockFile=false -p:NuGetLockFilePath=obj/portable.lock.json
           -p:DebugType=None -o artifacts/win-x64
+      - name: Verify startup, resource use, single instance and shutdown
+        if: github.event_name != 'pull_request'
+        run: dotnet run --no-build -c Release --project tests/TopBar.DesktopChecks -- --profile (Resolve-Path artifacts/win-x64/TopBar.exe).Path
       - name: Include licenses
         if: github.event_name != 'pull_request'
         run: |

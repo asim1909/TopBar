@@ -1,0 +1,74 @@
+<UserControl x:Class="TopBar.Media.QuickPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" Foreground="{DynamicResource Primary}"
+             UseLayoutRounding="True" Focusable="False">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/TopBar.Media;component/MediaStyles.xaml"/>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38"/>
+            <RowDefinition Height="42"/>
+            <RowDefinition Height="48"/>
+            <RowDefinition Height="48"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource MediaButton}" Content="Change output"
+                    ToolTip="Choose the output in Windows Sound settings" Command="{Binding OpenSettingsCommand}"
+                    CommandParameter="sound"/>
+            <TextBlock FontSize="15" FontWeight="SemiBold" Text="{Binding OutputName}" VerticalAlignment="Center"
+                       ToolTip="{Binding OutputName}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+        </DockPanel>
+
+        <ContentControl Grid.Row="1" Content="{Binding}" ContentTemplate="{StaticResource VolumeControl}"
+                        Focusable="False" HorizontalContentAlignment="Stretch"/>
+
+        <DockPanel Grid.Row="2">
+            <Button DockPanel.Dock="Right" Style="{StaticResource MediaButton}" Content="{Binding InputAction}"
+                    ToolTip="Change mute for the default Windows communications input"
+                    Command="{Binding MuteMicrophoneCommand}" IsEnabled="{Binding HasMicrophone}"/>
+            <TextBlock Width="48" Padding="10,0,0,0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                       FontSize="16" Text="&#xE720;" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding InputName}" VerticalAlignment="Center" ToolTip="{Binding InputName}"
+                       TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+        </DockPanel>
+
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="48"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="50"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Padding="10,0,0,0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                       FontSize="16" Text="&#xE706;" VerticalAlignment="Center" ToolTip="Screen brightness"/>
+            <Slider Grid.Column="1" Style="{StaticResource Level}" Value="{Binding Brightness, Mode=TwoWay}"
+                    AutomationProperties.Name="Screen brightness" ToolTip="Screen brightness"
+                    Visibility="{Binding HasBrightness, Converter={StaticResource Shown}}"/>
+            <TextBlock Grid.Column="2" Text="{Binding Brightness, StringFormat={}{0:0}%}"
+                       HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"
+                       Visibility="{Binding HasBrightness, Converter={StaticResource Shown}}"/>
+            <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding DisplayHint}"
+                       Foreground="{DynamicResource Muted}" VerticalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasBrightness}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+        <DockPanel Grid.Row="4" VerticalAlignment="Bottom">
+            <Button Content="Display" Style="{StaticResource MediaButton}" Command="{Binding OpenSettingsCommand}"
+                    CommandParameter="display" Margin="0,0,8,0"/>
+            <Button Content="Bluetooth" Style="{StaticResource MediaButton}" Command="{Binding OpenSettingsCommand}"
+                    CommandParameter="bluetooth" Margin="0,0,12,0"/>
+            <TextBlock Text="{Binding DeviceMessage}" TextWrapping="Wrap" FontSize="12"
+                       VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+        </DockPanel>
+    </Grid>
+</UserControl>

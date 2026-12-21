@@ -1,0 +1,127 @@
+<UserControl x:Class="TopBar.Media.MediaPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" Foreground="{DynamicResource Primary}"
+             UseLayoutRounding="True" Focusable="False">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/TopBar.Media;component/MediaStyles.xaml"/>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="100"/>
+            <RowDefinition Height="32"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="40"/>
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="116"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid Width="96" Height="96" HorizontalAlignment="Left">
+                <Border CornerRadius="19" Background="{DynamicResource Inset}">
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="36"
+                               Foreground="{DynamicResource Accent}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                               Text="&#xE8D6;"/>
+                </Border>
+                <Border CornerRadius="19" Name="Cover">
+                    <Border.Background>
+                        <ImageBrush ImageSource="{Binding Artwork}" Stretch="UniformToFill"/>
+                    </Border.Background>
+                </Border>
+            </Grid>
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="32"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource MediaButton}" Height="28" FontSize="12"
+                            Content="Switch player" AutomationProperties.Name="Switch media player"
+                            Visibility="{Binding CanSwitch, Converter={StaticResource Shown}}"
+                            Command="{Binding SwitchPlayerCommand}"/>
+                    <TextBlock Foreground="{DynamicResource Accent}" FontWeight="SemiBold" FontSize="12"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Player}" Margin="0,0,12,0"/>
+                </DockPanel>
+                <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                    <TextBlock FontSize="21" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               FontFamily="Segoe UI Variable Display, Segoe UI">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding Title}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Title}" Value="">
+                                        <Setter Property="Text" Value="Untitled media"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding HasSession}" Value="False">
+                                        <Setter Property="Text" Value="No active player"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding Hint}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Hint}" Value="">
+                                        <Setter Property="Text" Value="{Binding Artist}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <DockPanel Grid.Row="1" Visibility="{Binding HasTimeline, Converter={StaticResource Shown}}"
+                   TextElement.FontSize="12" TextElement.Foreground="{DynamicResource Muted}">
+            <TextBlock VerticalAlignment="Center" DockPanel.Dock="Left" Text="{Binding Elapsed}" Margin="0,0,12,0"/>
+            <TextBlock VerticalAlignment="Center" DockPanel.Dock="Right" Text="{Binding Duration}" Margin="12,0,0,0"/>
+            <ProgressBar AutomationProperties.Name="Playback progress" Height="4" Value="{Binding Progress, Mode=OneWay}"
+                         Minimum="0" Maximum="1" VerticalAlignment="Center">
+                <ProgressBar.Template>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid x:Name="PART_Track">
+                            <Border Background="{DynamicResource Track}" CornerRadius="2"/>
+                            <Border x:Name="PART_Indicator" Background="{DynamicResource Accent}" CornerRadius="2"
+                                    HorizontalAlignment="Left"/>
+                        </Grid>
+                    </ControlTemplate>
+                </ProgressBar.Template>
+            </ProgressBar>
+        </DockPanel>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Button Style="{StaticResource MediaIcon}" Content="&#xE892;" Width="40" Height="40"
+                    AutomationProperties.Name="Previous track" ToolTip="Previous track" IsEnabled="{Binding CanGoBack}"
+                    Command="{Binding TransportCommand}" CommandParameter="Previous"/>
+            <Button Margin="16,0" Width="64" Height="42" IsEnabled="{Binding CanToggle}"
+                    Command="{Binding TransportCommand}" CommandParameter="Toggle">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource MediaIcon}">
+                        <Setter Property="Background" Value="{DynamicResource Accent}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource AccentInk}"/>
+                        <Setter Property="Content" Value="&#xE768;"/>
+                        <Setter Property="ToolTip" Value="Play"/>
+                        <Setter Property="AutomationProperties.Name" Value="Play"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                <Setter Property="Content" Value="&#xE769;"/>
+                                <Setter Property="ToolTip" Value="Pause"/>
+                                <Setter Property="AutomationProperties.Name" Value="Pause"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button Style="{StaticResource MediaIcon}" Content="&#xE893;" Width="40" Height="40"
+                    AutomationProperties.Name="Next track" ToolTip="Next track" IsEnabled="{Binding CanSkip}"
+                    Command="{Binding TransportCommand}" CommandParameter="Next"/>
+        </StackPanel>
+        <ContentControl Grid.Row="3" Content="{Binding}" ContentTemplate="{StaticResource VolumeControl}"
+                        Focusable="False" HorizontalContentAlignment="Stretch"/>
+    </Grid>
+</UserControl>

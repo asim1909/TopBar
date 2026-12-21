@@ -34,7 +34,9 @@ public partial class App : Application
         var clock = new ClockViewModel(minutes.Now, CultureInfo.CurrentCulture);
         var window = new BarWindow(bar, minutes, clock);
         MainWindow = window;
-        _tray = new TrayIcon(bar.Open, bar.Collapse, bar.Hide, window.Close);
+        _tray = new TrayIcon(bar.Open, bar.Collapse, bar.Hide, window.Close, window.ShowPreferences);
+        _tray.SetEnabled(window.ShowTray);
+        window.TrayVisibility += _tray.SetEnabled;
         bar.PropertyChanged += (_, _) =>
             _tray.Update(bar.State != BarState.Hidden, bar.State == BarState.Expanded);
         _instance.Listen(() => Dispatcher.BeginInvoke(() =>
