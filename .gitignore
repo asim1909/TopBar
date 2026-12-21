@@ -1,0 +1,32 @@
+# SDKs, CLI state and package caches
+/.dotnet/
+/.cli/
+/.packages/
+/.tools/
+**/packages/
+
+# Build, test and publish output
+**/[Bb]in/
+**/[Oo]bj/
+**/TestResults/
+/artifacts/
+*.trx
+*.binlog
+*.coverage*
+*.log
+*.dmp
+*.tmp
+*_wpftmp.csproj
+
+# User and machine state
+.vs/
+.idea/
+.vscode/
+*.suo
+*.user
+*.rsuser
+*.userprefs
+*.pfx
+*.snk
+Thumbs.db
+Desktop.ini

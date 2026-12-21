@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>TopBar</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>../../assets/TopBar.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TopBar.Core/TopBar.Core.csproj" />
+    <ProjectReference Include="../TopBar.Infrastructure/TopBar.Infrastructure.csproj" />
+    <ProjectReference Include="../TopBar.Widgets/TopBar.Widgets.csproj" />
+    <ProjectReference Include="../TopBar.Services/TopBar.Services.csproj" />
+  </ItemGroup>
+</Project>
