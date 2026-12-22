@@ -27,10 +27,26 @@
                     <TextBlock Text="{Binding Remaining}" Typography.NumeralAlignment="Tabular"
                                FontSize="52" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
                 </Viewbox>
+                <Button Command="{Binding BackToFocusCommand}" Content="←  Return to focus" FontSize="12"
+                        Height="28" HorizontalAlignment="Left" Width="147">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource RoundAction}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBreak}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
                 <TextBlock Text="{Binding Status}" Margin="3,0,0,0" Foreground="{DynamicResource Muted}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBreak}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
                                 <DataTrigger Binding="{Binding ShowEditor}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                 </DataTrigger>

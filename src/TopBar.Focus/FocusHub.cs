@@ -25,7 +25,7 @@ public sealed partial class FocusHub : ObservableObject, IDisposable
     }
 
     public event Action<string, string>? Notification;
-    public IReadOnlyList<string> Modes { get; } = ["Focus", "Short break", "Long break", "Custom"];
+    public IReadOnlyList<string> Modes { get; } = ["Focus", "Coffee break", "Long break", "Custom"];
     public bool BreakReminders { get; set => SetProperty(ref field, value); } = true;
     public int Mode
     {
@@ -34,10 +34,21 @@ public sealed partial class FocusHub : ObservableObject, IDisposable
         {
             if (IsActive || value is < Focus or > Custom || !SetProperty(ref field, value)) return;
             OnPropertyChanged(nameof(ModeLabel));
+            OnPropertyChanged(nameof(IsBreak));
             Reset();
         }
     }
     public string ModeLabel => Modes[Mode];
+    public bool IsBreak => Mode is ShortBreak or LongBreak;
+    public bool BreakReady { get; private set => SetProperty(ref field, value); }
+
+    [RelayCommand]
+    private void BackToFocus()
+    {
+        if (!IsBreak || _disposed) return;
+        Reset();
+        Mode = Focus;
+    }
     public int CustomMinutes
     {
         get;
@@ -95,6 +106,7 @@ public sealed partial class FocusHub : ObservableObject, IDisposable
             return;
         }
         if (!IsPaused) _atStart = Duration;
+        BreakReady = false;
         _started = _time.GetTimestamp();
         Display(_atStart);
         SetState(running: true, paused: false);
@@ -104,6 +116,7 @@ public sealed partial class FocusHub : ObservableObject, IDisposable
     [RelayCommand]
     private void Reset()
     {
+        BreakReady = false;
         _atStart = Duration;
         Display(_atStart);
         SetState(running: false, paused: false);
@@ -167,6 +180,7 @@ public sealed partial class FocusHub : ObservableObject, IDisposable
             if (BreakReminders)
             {
                 Mode = _sessions % 4 == 0 ? LongBreak : ShortBreak;
+                BreakReady = true;
                 body = $"Take a {(int)Duration.TotalMinutes}-minute break when you're ready.";
             }
         }

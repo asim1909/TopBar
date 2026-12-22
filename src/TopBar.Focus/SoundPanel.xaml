@@ -8,53 +8,82 @@
     </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="112"/>
+            <RowDefinition Height="104"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="46"/>
         </Grid.RowDefinitions>
         <ListBox SelectedIndex="{Binding Scene, Mode=TwoWay}" Style="{StaticResource SelectorStrip}"
                  AutomationProperties.Name="Sound scenes">
-            <ListBoxItem AutomationProperties.Name="Mellow keys">
+            <ListBoxItem AutomationProperties.Name="Study">
                 <StackPanel>
-                    <Canvas Width="118" Height="62" ClipToBounds="True">
-                        <Rectangle Width="118" Height="62" Fill="#352F42" RadiusX="8" RadiusY="8"/>
-                        <Ellipse Canvas.Left="58" Canvas.Top="8" Width="31" Height="31" Fill="#FFD8AC"/>
-                        <Path Data="M0 36 Q24 19 47 31 T89 31 Q106 23 118 27 V51 H0Z" Fill="#A57583"/>
-                        <Path Data="M0 41 Q14 45 48 35 T118 48 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#694E68"/>
-                        <Path Data="M0 41 Q28 32 59 46 T118 44 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#44374D"/>
-                        <Path Data="M20 13h3 M30 20h2 M45 9h1 M106 12h2" Stroke="#FEDCB7" StrokeThickness="1.5"/>
-                    </Canvas>
-                    <TextBlock Text="Mellow keys" HorizontalAlignment="Center" Margin="0,9,0,0"/>
+                    <Viewbox Width="91" Height="48">
+                        <Canvas Width="118" Height="62" ClipToBounds="True">
+                            <Rectangle Width="118" Height="62" Fill="#352F42" RadiusX="8" RadiusY="8"/>
+                            <Ellipse Canvas.Left="58" Canvas.Top="8" Width="31" Height="31" Fill="#FFD8AC"/>
+                            <Path Data="M0 36 Q24 19 47 31 T89 31 Q106 23 118 27 V51 H0Z" Fill="#A57583"/>
+                            <Path Data="M0 41 Q14 45 48 35 T118 48 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#694E68"/>
+                            <Path Data="M0 41 Q28 32 59 46 T118 44 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#44374D"/>
+                            <Path Data="M20 13h3 M30 20h2 M45 9h1 M106 12h2" Stroke="#FEDCB7" StrokeThickness="1.5"/>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="Study" HorizontalAlignment="Center" Margin="0,9,0,0"/>
                 </StackPanel>
             </ListBoxItem>
-            <ListBoxItem AutomationProperties.Name="Window rain">
+            <ListBoxItem AutomationProperties.Name="Rain">
                 <StackPanel>
-                    <Canvas Width="118" Height="62" ClipToBounds="True">
-                        <Rectangle Width="118" Height="62" Fill="#293F56" RadiusX="8" RadiusY="8"/>
-                        <Path Data="M0 48 H11 V27 H31 V38 H45 V18 H59 V49 H81 V28 H102 V42 H118 V54
-                                    Q118 62 110 62 H8 Q0 62 0 54Z" Fill="#49647B"/>
-                        <Path Data="M0 48 H25 V40 H53 V53 H68 V33 H88 V42 H108 V37 H118 V54
-                                    Q118 62 110 62 H8 Q0 62 0 54Z" Fill="#223248"/>
-                        <Path Data="M16 32h5 M48 27h4 M75 40h3 M35 49h4 M95 47h4 M13 55h3" Stroke="#FCDFB3" StrokeThickness="2"/>
-                        <Path Data="M19 8l-6 10 M31 13l-6 10 M49 3l-5 9 M66 10l-8 14 M79 16l-3 5 M99 5l-9 16
-                                    M113 20l-7 12 M43 25l-6 10 M24 40l-8 13 M70 25l-6 11 M63 39l-8 14 M94 29l-9 16 M112 43l-6 10"
-                              Stroke="#9CBCD2" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                    </Canvas>
-                    <TextBlock Text="Window rain" HorizontalAlignment="Center" Margin="0,9,0,0"/>
+                    <Viewbox Width="91" Height="48">
+                        <Canvas Width="118" Height="62" ClipToBounds="True">
+                            <Rectangle Width="118" Height="62" Fill="#293F56" RadiusX="8" RadiusY="8"/>
+                            <Path Data="M0 48 H11 V27 H31 V38 H45 V18 H59 V49 H81 V28 H102 V42 H118 V54
+                                        Q118 62 110 62 H8 Q0 62 0 54Z" Fill="#49647B"/>
+                            <Path Data="M0 48 H25 V40 H53 V53 H68 V33 H88 V42 H108 V37 H118 V54
+                                        Q118 62 110 62 H8 Q0 62 0 54Z" Fill="#223248"/>
+                            <Path Data="M16 32h5 M48 27h4 M75 40h3 M35 49h4 M95 47h4 M13 55h3" Stroke="#FCDFB3" StrokeThickness="2"/>
+                            <Path Data="M19 8l-6 10 M31 13l-6 10 M49 3l-5 9 M66 10l-8 14 M79 16l-3 5 M99 5l-9 16
+                                        M113 20l-7 12 M43 25l-6 10 M24 40l-8 13 M70 25l-6 11 M63 39l-8 14 M94 29l-9 16 M112 43l-6 10"
+                                  Stroke="#9CBCD2" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="Rain" HorizontalAlignment="Center" Margin="0,9,0,0"/>
                 </StackPanel>
             </ListBoxItem>
-            <ListBoxItem AutomationProperties.Name="Deep tide">
+            <ListBoxItem AutomationProperties.Name="Calm">
                 <StackPanel>
-                    <Canvas Width="118" Height="62" ClipToBounds="True">
-                        <Rectangle Width="118" Height="62" Fill="#183F48" RadiusX="8" RadiusY="8"/>
-                        <Path Data="M40 8 A13 13 0 1 0 55 23 A14 14 0 0 1 40 8" Fill="#B7EBDA"/>
-                        <Path Data="M0 31 Q24 38 58 30 T118 25 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#6AC4B1"/>
-                        <Path Data="M0 35 Q25 28 53 38 T118 34 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#398F90"/>
-                        <Path Data="M0 41 Q34 55 76 44 T118 47 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#22646F"/>
-                        <Path Data="M0 53 Q28 44 58 53 T118 52 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#144957"/>
-                        <Path Data="M72 10h2 M89 17h1 M100 8h2 M11 22h2" Stroke="#B7EBDA" StrokeThickness="1.7"/>
-                    </Canvas>
-                    <TextBlock Text="Deep tide" HorizontalAlignment="Center" Margin="0,9,0,0"/>
+                    <Viewbox Width="91" Height="48">
+                        <Canvas Width="118" Height="62" ClipToBounds="True">
+                            <Rectangle Width="118" Height="62" Fill="#183F48" RadiusX="8" RadiusY="8"/>
+                            <Path Data="M40 8 A13 13 0 1 0 55 23 A14 14 0 0 1 40 8" Fill="#B7EBDA"/>
+                            <Path Data="M0 31 Q24 38 58 30 T118 25 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#6AC4B1"/>
+                            <Path Data="M0 35 Q25 28 53 38 T118 34 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#398F90"/>
+                            <Path Data="M0 41 Q34 55 76 44 T118 47 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#22646F"/>
+                            <Path Data="M0 53 Q28 44 58 53 T118 52 V54 Q118 62 110 62 H8 Q0 62 0 54 Z" Fill="#144957"/>
+                            <Path Data="M72 10h2 M89 17h1 M100 8h2 M11 22h2" Stroke="#B7EBDA" StrokeThickness="1.7"/>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="Calm" HorizontalAlignment="Center" Margin="0,9,0,0"/>
+                </StackPanel>
+            </ListBoxItem>
+            <ListBoxItem AutomationProperties.Name="Jazz">
+                <StackPanel>
+                    <Viewbox Width="91" Height="48">
+                        <Canvas Width="118" Height="62" ClipToBounds="True">
+                            <Rectangle Width="118" Height="62" Fill="#B96140" RadiusX="8" RadiusY="8"/>
+                            <Path Data="M8 0 H100 L38 62 H8 Q0 62 0 54 V8 Q0 0 8 0Z" Fill="#DF8856"/>
+                            <Ellipse Canvas.Left="14" Canvas.Top="4" Width="54" Height="54" Fill="#302534"/>
+                            <Ellipse Canvas.Left="18" Canvas.Top="8" Width="46" Height="46" Stroke="#6C4F53"/>
+                            <Ellipse Canvas.Left="22" Canvas.Top="12" Width="38" Height="38" Stroke="#56424D"/>
+                            <Path Data="M21 24 Q24 16 33 12 M50 51 Q58 47 61 38"
+                                  StrokeThickness="2" Stroke="#B98B73" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Ellipse Canvas.Left="31" Canvas.Top="21" Width="20" Height="20" Fill="#FFDA93"/>
+                            <Ellipse Canvas.Left="39" Canvas.Top="29" Width="4" Height="4" Fill="#352735"/>
+                            <Ellipse Canvas.Left="82" Canvas.Top="8" Width="16" Height="16" Fill="#60383B"/>
+                            <Path Data="M90 16 L80 38 L62 45" Stroke="#FFE4B4" StrokeThickness="3"
+                                  StrokeStartLineCap="Round" StrokeLineJoin="Round"/>
+                            <Path Data="M68 42 L58 46" Stroke="#F8AB66" StrokeThickness="6"/>
+                            <Path Data="M93 51h14 M96 45h11" Stroke="#7B3E36" StrokeThickness="2.5"/>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="Jazz" HorizontalAlignment="Center" Margin="0,9,0,0"/>
                 </StackPanel>
             </ListBoxItem>
         </ListBox>

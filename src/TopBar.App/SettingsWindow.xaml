@@ -269,8 +269,10 @@
                                    Text="Changes below take effect immediately, even if you cancel this dialog."/>
                         <Border Style="{StaticResource Card}">
                             <StackPanel x:Name="SessionOptions">
-                                <CheckBox Content="Allow clipboard history for this session"
+                                <CheckBox x:Name="HistoryConsent" Content="Allow clipboard history for this session"
                                           IsChecked="{Binding HistoryEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock x:Name="ConsentHint" Style="{StaticResource Note}" Visibility="Collapsed"
+                                           Text="Enable Clipboard in Widgets and save before turning on history."/>
                                 <TextBlock Style="{StaticResource Note}" Text="New text and images may include secrets. TopBar keeps them in memory until you turn history off or quit. Pins are cleared too."/>
                                 <TextBlock Style="{StaticResource Note}" Text="{Binding ClipStatus}" AutomationProperties.LiveSetting="Polite"/>
                                 <WrapPanel Margin="0,10,0,0">

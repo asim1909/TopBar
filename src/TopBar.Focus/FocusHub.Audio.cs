@@ -14,13 +14,13 @@ public sealed partial class FocusHub
         get;
         set
         {
-            if (value is < 0 or > 2 || !SetProperty(ref field, value)) return;
+            if (value is < 0 or > 3 || !SetProperty(ref field, value)) return;
             if (_stream != null) _stream.Scene = value;
             OnPropertyChanged(nameof(SceneName));
             OnPropertyChanged(nameof(AudioStatus));
         }
     }
-    public string SceneName => Scene switch { 1 => "Window rain", 2 => "Deep tide", _ => "Mellow keys" };
+    public string SceneName => Scene switch { 1 => "Rain", 2 => "Calm", 3 => "Jazz", _ => "Study" };
     public string AudioStatus => IsPlaying ? $"Playing {SceneName}" : "Choose a sound";
     public string AudioGlyph => IsPlaying ? "\uE71A" : "\uE768";
     public string AudioLabel => IsPlaying ? "Stop" : "Play";

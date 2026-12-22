@@ -91,12 +91,37 @@ internal static class Program
         {
             var peer = new ButtonAutomationPeer(tab);
             ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)!).Invoke();
-            await Task.Delay(360);
+            await Task.Delay(tab.Name == "QuickTab" ? 1500 : tab.Name == "SystemTab" ? 2500 : 450);
+            await window.Dispatcher.InvokeAsync(window.UpdateLayout, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             Check(System.Windows.Automation.AutomationProperties.GetItemStatus(tab) == "Selected", tab.Name);
             Save(pill, output, tab.Name);
         }
+        Invoke(window, "PrimaryAction");
+        await Task.Delay(450);
+        var panel = (ContentControl)window.FindName("Panel");
+        var timer = (TopBar.Focus.FocusHub)((FrameworkElement)panel.Content).DataContext;
+        Check(timer.IsRunning, "Start focus from Today");
         Invoke(window, "CollapseButton");
+        await Task.Delay(500);
+        CheckSize(pill, 290, 48);
+        Save(pill, output, "FocusCompact");
+        Invoke(window, "MiniPlay");
+        await Task.Delay(250);
+        Check(timer.IsPaused, "Pause from the compact bar");
+        Invoke(window, "MiniPlay");
+        await Task.Delay(250);
+        Check(timer.IsRunning, "Resume from the compact bar");
+        Invoke(window, "MiniLeft");
         await Task.Delay(400);
+        Check(!timer.IsActive && timer.Remaining == "25:00", "Stop and reset");
+        timer.Mode = 1;
+        timer.ToggleTimerCommand.Execute(null);
+        await Task.Delay(400);
+        CheckSize(pill, 290, 48);
+        Save(pill, output, "CoffeeBreak");
+        Invoke(window, "MiniLeft");
+        await Task.Delay(400);
+        Check(!timer.IsBreak && !timer.IsActive, "Return from coffee break");
         CheckSize(pill, 144, 34);
         model.Open();
         await Task.Delay(95);

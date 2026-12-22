@@ -22,6 +22,11 @@ public partial class SettingsWindow : Window
         _prefs = prefs;
         DataContext = prefs;
         SessionOptions.DataContext = productivity;
+        if (prefs.Disabled.Contains(Widget.Clipboard))
+        {
+            HistoryConsent.IsEnabled = false;
+            ConsentHint.Visibility = Visibility.Visible;
+        }
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
 

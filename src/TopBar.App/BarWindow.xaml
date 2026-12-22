@@ -55,46 +55,79 @@
                            Foreground="{DynamicResource Muted}" HorizontalAlignment="Right"/>
             </Grid>
 
-            <Grid x:Name="CompactLayer" Width="204" Height="34" IsHitTestVisible="False" Visibility="Hidden" Opacity="0">
-            <Grid x:Name="Peek" Width="204" Height="34" IsHitTestVisible="False"
-                  HorizontalAlignment="Center">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="24"/>
-                    <ColumnDefinition Width="68"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition/>
-                    <ColumnDefinition Width="16"/>
-                </Grid.ColumnDefinitions>
-                <local:Dial Width="20" Height="20" HorizontalAlignment="Left"
-                            Minute="{Binding MinuteAngle}" Hour="{Binding HourAngle}"/>
-                <Viewbox Grid.Column="1" StretchDirection="DownOnly">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding Time}" FontWeight="SemiBold" FontSize="14"/>
-                        <TextBlock Text="{Binding Period}" Margin="4,2,0,0" Foreground="{DynamicResource Muted}"
-                                   FontSize="10.5" FontWeight="SemiBold"/>
-                    </StackPanel>
-                </Viewbox>
-                <Border Grid.Column="2" Width="1" Height="14" Background="{DynamicResource Track}"/>
-                <Viewbox Grid.Column="3" StretchDirection="DownOnly">
-                    <TextBlock Text="{Binding ShortDate}" Foreground="{DynamicResource Primary}" FontSize="13"/>
-                </Viewbox>
-                <TextBlock Grid.Column="4" Text="&#xE70D;" FontSize="11" HorizontalAlignment="Right"
-                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource Accent}"/>
-            </Grid>
+            <Grid x:Name="CompactLayer" Width="204" Height="34" Visibility="Hidden" Opacity="0">
+                <Grid x:Name="Peek" Width="204" Height="34" IsHitTestVisible="False"
+                      HorizontalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="24"/>
+                        <ColumnDefinition Width="68"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="16"/>
+                    </Grid.ColumnDefinitions>
+                    <local:Dial Width="20" Height="20" HorizontalAlignment="Left"
+                                Minute="{Binding MinuteAngle}" Hour="{Binding HourAngle}"/>
+                    <Viewbox Grid.Column="1" StretchDirection="DownOnly">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Time}" FontWeight="SemiBold" FontSize="14"/>
+                            <TextBlock Text="{Binding Period}" Margin="4,2,0,0" Foreground="{DynamicResource Muted}"
+                                       FontSize="10.5" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Viewbox>
+                    <Border Grid.Column="2" Width="1" Height="14" Background="{DynamicResource Track}"/>
+                    <Viewbox Grid.Column="3" StretchDirection="DownOnly">
+                        <TextBlock Text="{Binding ShortDate}" Foreground="{DynamicResource Primary}" FontSize="13"/>
+                    </Viewbox>
+                    <TextBlock Grid.Column="4" Text="&#xE70D;" FontSize="11" HorizontalAlignment="Right"
+                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource Accent}"/>
+                </Grid>
 
-            <Grid x:Name="Live" Visibility="Collapsed">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="18"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock x:Name="LiveIcon" FontFamily="Segoe Fluent Icons" Foreground="{DynamicResource Accent}" FontSize="18"/>
-                <Image x:Name="Thumb" Width="24" Height="24" HorizontalAlignment="Left" Stretch="UniformToFill"/>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock x:Name="LiveTitle" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" FontSize="13"/>
-                    <TextBlock x:Name="LiveDetail" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" FontSize="11"/>
-                </StackPanel>
-                <TextBlock Grid.Column="2" Text="&#xE70D;" FontSize="11" FontFamily="Segoe Fluent Icons" HorizontalAlignment="Right"/>
-                <Border x:Name="LiveProgress" Grid.ColumnSpan="3" HorizontalAlignment="Left" Height="2" CornerRadius="1" Background="{DynamicResource Accent}" VerticalAlignment="Bottom"/>
-            </Grid>
+                <Grid x:Name="Live" Visibility="Collapsed" IsHitTestVisible="False">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="18"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="LiveIcon" FontFamily="Segoe Fluent Icons" Foreground="{DynamicResource Accent}" FontSize="18"/>
+                    <Image x:Name="Thumb" Width="24" Height="24" HorizontalAlignment="Left" Stretch="UniformToFill"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="LiveTitle" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock x:Name="LiveDetail" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="&#xE70D;" FontSize="11" FontFamily="Segoe Fluent Icons" HorizontalAlignment="Right"/>
+                    <Border x:Name="LiveProgress" Grid.ColumnSpan="3" HorizontalAlignment="Left" Height="2" CornerRadius="1" Background="{DynamicResource Accent}" VerticalAlignment="Bottom"/>
+                </Grid>
+                <Grid x:Name="Transport" Width="258" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="34"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="110"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="MiniGlyph" FontFamily="Segoe Fluent Icons" Foreground="{DynamicResource Accent}"
+                               FontSize="18" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <Border x:Name="MiniCover" CornerRadius="6" Width="27" Height="27" HorizontalAlignment="Left"
+                            IsHitTestVisible="False">
+
+                    </Border>
+                    <Path x:Name="CoffeeCup" Stroke="{DynamicResource Accent}" StrokeThickness="1.5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Data="M1,8 H17 V12 C17,21 1,21 1,12 Z M17,9 H19 A3,3 0 0 1 19,15 H17 M1,22 H18 M6,5 C2,2 9,3 6,0 M12,5 C8,2 15,3 12,0"
+                          Width="24" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center"
+                          Visibility="Collapsed" IsHitTestVisible="False"/>
+                    <StackPanel Grid.Column="1" IsHitTestVisible="False" VerticalAlignment="Center" Margin="0,0,4,0">
+                        <TextBlock x:Name="MiniTitle" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock x:Name="MiniDetail" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <local:FeedbackButton x:Name="MiniLeft" Click="CompactLeft" Style="{StaticResource Action}"
+                                              Width="32" Height="32" FontSize="13" Background="Transparent"/>
+                        <local:FeedbackButton x:Name="MiniPlay" Click="CompactToggle" Style="{StaticResource Action}"
+                                              Width="32" Height="32" FontSize="14" Margin="4,0" Background="{DynamicResource Accent}"
+                                              Foreground="{DynamicResource AccentInk}"/>
+                        <local:FeedbackButton x:Name="MiniRight" Click="CompactRight" Style="{StaticResource Action}"
+                                              Width="32" Height="32" FontSize="14" Background="Transparent"/>
+                    </StackPanel>
+                    <Border x:Name="MiniProgress" Grid.ColumnSpan="3" Height="2" HorizontalAlignment="Left" Margin="0,0,0,-4"
+                            VerticalAlignment="Bottom" CornerRadius="1" Background="{DynamicResource Accent}" IsHitTestVisible="False"/>
+                </Grid>
             </Grid>
             <Grid x:Name="Details" Width="478" Height="302" VerticalAlignment="Top"
                   HorizontalAlignment="Center" Visibility="Hidden" Opacity="0" IsHitTestVisible="False">
@@ -120,69 +153,68 @@
                 <Border Grid.Row="1" Margin="18,0" Background="{DynamicResource Divider}"/>
                 <Grid Grid.Row="2" Width="440" Height="226">
                     <Grid x:Name="Today">
-            <Grid x:Name="TodayPanel" Width="440" Height="170" VerticalAlignment="Top"
-                  HorizontalAlignment="Center">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="90"/>
-                    <RowDefinition Height="1"/>
-                    <RowDefinition Height="79"/>
-                </Grid.RowDefinitions>
+                        <Grid x:Name="TodayPanel" Width="440" Height="170" VerticalAlignment="Top"
+                              HorizontalAlignment="Center">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="90"/>
+                                <RowDefinition Height="1"/>
+                                <RowDefinition Height="79"/>
+                            </Grid.RowDefinitions>
 
-                <Grid Margin="20,0,16,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="72"/>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="95"/>
-                    </Grid.ColumnDefinitions>
-                    <local:Dial Width="56" Height="56" HorizontalAlignment="Left"
-                                Minute="{Binding MinuteAngle}" Hour="{Binding HourAngle}"/>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,-3,10,0">
-                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" MaxWidth="210">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding Time}" FontFamily="Segoe UI Variable Display, Segoe UI"
-                                           FontWeight="SemiBold" FontSize="32"/>
-                                <TextBlock Text="{Binding Period}" FontSize="14" Margin="6,11,0,0"
-                                           FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
-                            </StackPanel>
-                        </Viewbox>
-                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" MaxWidth="210">
-                            <TextBlock Text="{Binding FullDate}" FontSize="14" Foreground="{DynamicResource Muted}"/>
-                        </Viewbox>
-                    </StackPanel>
-                    <TextBlock x:Name="BatteryText" Grid.Column="2" HorizontalAlignment="Right" FontSize="13" Foreground="{DynamicResource Accent}"/>
-                </Grid>
+                            <Grid Margin="20,0,16,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="95"/>
+                                </Grid.ColumnDefinitions>
+                                <local:Dial Width="56" Height="56" HorizontalAlignment="Left"
+                                            Minute="{Binding MinuteAngle}" Hour="{Binding HourAngle}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,-3,10,0">
+                                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" MaxWidth="210">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Time}" FontFamily="Segoe UI Variable Display, Segoe UI"
+                                                       FontWeight="SemiBold" FontSize="32"/>
+                                            <TextBlock Text="{Binding Period}" FontSize="14" Margin="6,11,0,0"
+                                                       FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+                                        </StackPanel>
+                                    </Viewbox>
+                                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" MaxWidth="210">
+                                        <TextBlock Text="{Binding FullDate}" FontSize="14" Foreground="{DynamicResource Muted}"/>
+                                    </Viewbox>
+                                </StackPanel>
+                                <TextBlock x:Name="BatteryText" Grid.Column="2" HorizontalAlignment="Right" FontSize="13" Foreground="{DynamicResource Accent}"/>
+                            </Grid>
 
-                <Border Grid.Row="1" Margin="20,0" Background="{DynamicResource Divider}"/>
-                <ItemsControl Grid.Row="2" Margin="14,8,14,12" ItemsSource="{Binding Week}"
-                              AutomationProperties.Name="This week">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Rows="1" Columns="7"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel VerticalAlignment="Center" AutomationProperties.Name="{Binding AccessibleDate}">
-                                <TextBlock x:Name="Day" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12"
-                                           Foreground="{DynamicResource Muted}" Text="{Binding Label}"/>
-                                <Border x:Name="Dot" Width="32" Height="32" CornerRadius="16" Margin="0,4,0,0">
-                                    <TextBlock x:Name="Date" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14"
-                                               FontWeight="SemiBold" Text="{Binding Number}"/>
-                                </Border>
-                            </StackPanel>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding IsToday}" Value="True">
-                                    <Setter TargetName="Dot" Property="Background" Value="{DynamicResource Accent}"/>
-                                    <Setter TargetName="Day" Property="Foreground" Value="{DynamicResource Accent}"/>
-                                    <Setter TargetName="Date" Property="Foreground" Value="{DynamicResource AccentInk}"/>
-                                    <Setter TargetName="Day" Property="FontWeight" Value="SemiBold"/>
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Grid>
-
+                            <Border Grid.Row="1" Margin="20,0" Background="{DynamicResource Divider}"/>
+                            <ItemsControl Grid.Row="2" Margin="14,8,14,12" ItemsSource="{Binding Week}"
+                                          AutomationProperties.Name="This week">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" Columns="7"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center" AutomationProperties.Name="{Binding AccessibleDate}">
+                                            <TextBlock x:Name="Day" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12"
+                                                       Foreground="{DynamicResource Muted}" Text="{Binding Label}"/>
+                                            <Border x:Name="Dot" Width="32" Height="32" CornerRadius="16" Margin="0,4,0,0">
+                                                <TextBlock x:Name="Date" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14"
+                                                           FontWeight="SemiBold" Text="{Binding Number}"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                <Setter TargetName="Dot" Property="Background" Value="{DynamicResource Accent}"/>
+                                                <Setter TargetName="Day" Property="Foreground" Value="{DynamicResource Accent}"/>
+                                                <Setter TargetName="Date" Property="Foreground" Value="{DynamicResource AccentInk}"/>
+                                                <Setter TargetName="Day" Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
                         <Button x:Name="PrimaryAction" Click="StartActivity" FontFamily="Segoe UI Variable Text, Segoe UI"
                                 Style="{StaticResource Action}" Width="402" Height="40" VerticalAlignment="Bottom" Margin="0,0,0,6"
                                 FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>

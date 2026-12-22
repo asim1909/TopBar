@@ -12,6 +12,7 @@ internal sealed class SceneStream : ISampleProvider
     private int _current;
     private float _gain;
     private readonly Keys _keys = new();
+    private readonly JazzTrio _jazz = new(Rate);
     private readonly Weather _left = new(89), _right = new(417);
     private double _swell;
 
@@ -29,6 +30,8 @@ internal sealed class SceneStream : ISampleProvider
             double left, right;
             if (_current == 0)
                 (left, right) = _keys.Next();
+            else if (_current == 3)
+                (left, right) = _jazz.Next();
             else
             {
                 double swell = .74 + .18 * Math.Sin(_swell) + .08 * Math.Sin(_swell * 1.6);

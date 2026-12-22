@@ -101,6 +101,7 @@ public sealed class FocusHubTests
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
+    [InlineData(3)]
     public void SynthGeneratesFiniteStereoAndCanMuteWithoutWritingPastTheRequestedSpan(int scene)
     {
         var stream = new SceneStream { Scene = scene, Level = 1 };

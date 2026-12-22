@@ -115,9 +115,11 @@ public partial class BarWindow
     private void UpdateActivity(object? sender, PropertyChangedEventArgs e)
     {
         if (sender == _focus && e.PropertyName is not (nameof(FocusHub.IsActive) or nameof(FocusHub.Progress)
+            or nameof(FocusHub.IsBreak) or nameof(FocusHub.BreakReady)
             or nameof(FocusHub.SceneName) or nameof(FocusHub.IsPlaying))) return;
         if (sender == _media && e.PropertyName is not (nameof(MediaHub.IsPlaying) or nameof(MediaHub.Title)
-            or nameof(MediaHub.Artist) or nameof(MediaHub.Artwork))) return;
+            or nameof(MediaHub.Artist) or nameof(MediaHub.Artwork) or nameof(MediaHub.HasSession)
+            or nameof(MediaHub.CanToggle) or nameof(MediaHub.CanSkip) or nameof(MediaHub.CanGoBack))) return;
         if (sender == _productivity && e.PropertyName != nameof(ProductivityHub.FileCount)) return;
         RefreshActivity();
     }
@@ -126,9 +128,13 @@ public partial class BarWindow
     {
         if (_disposed) return;
         var active = new List<Activity>();
-        if (_focus.IsActive)
-            active.Add(new(Widget.Focus, _focus.Remaining, _focus.IsPaused ? "Paused" : _focus.ModeLabel, 3, _focus.Progress));
-        if (_media.IsPlaying)
+        if (_focus.IsActive || _focus.BreakReady)
+        {
+            var label = _focus.BreakReady ? "Start break" : _focus.IsPaused ? "Paused" : _focus.ModeLabel;
+            active.Add(new(Widget.Focus, _focus.Remaining, label, 3, _focus.Progress));
+        }
+        if (!_media.HasSession) _keepPlayer = false;
+        if (_media.IsPlaying || (_keepPlayer && _media.HasSession))
             active.Add(new(Widget.Media, _media.Title, _media.Artist, 2));
         if (_focus.IsPlaying)
             active.Add(new(Widget.Sound, _focus.SceneName, "Soundscape", 2));
@@ -144,6 +150,7 @@ public partial class BarWindow
         Thumb.Source = artwork;
         LiveIcon.Text = artwork != null ? "" : _notice != null ? "\uE7F4" : Icons[(int)(_lead?.Page ?? Widget.Today)];
         LiveProgress.Width = _notice == null ? Math.Clamp(_lead?.Progress ?? 0, 0, 1) * 204 : 0;
+        UpdateTransport(_notice == null ? _lead : null);
         PrimaryAction.Visibility = _lead != null || _navigation.ContainsKey(Widget.Focus) ? Visibility.Visible : Visibility.Hidden;
         PrimaryAction.Content = _lead == null ? "Start a focus session" : $"{_lead.Heading}   ·   {_lead.Detail}";
         foreach (var (page, button) in _navigation)
@@ -156,6 +163,7 @@ public partial class BarWindow
     {
         var state = _bar.State;
         if (state == BarState.Hidden) return;
+        CompactLayer.IsHitTestVisible = state != BarState.Expanded && !_dragging;
         var visual = _dragging ? BarState.Expanded :
             state == BarState.Idle && (_notice != null || _lead != null) ? BarState.Compact : state;
         if (_painted != visual)
@@ -172,7 +180,10 @@ public partial class BarWindow
     {
         SelectPage(_lead?.Page ?? Widget.Focus);
         if (_lead == null && _selected == Widget.Focus)
+        {
+            _focus.Mode = 0;
             _focus.ToggleTimerCommand.Execute(null);
+        }
     }
 
     private void Notify(string title, string body)

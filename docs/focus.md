@@ -14,9 +14,10 @@ Choose a scene, press **Play** and adjust the slider. Change scenes while playin
 
 | Scene | Local synthesis |
 | --- | --- |
-| Mellow keys | Eight bars at 68 BPM with soft attacks, overlapping notes, stereo panning and cross-fed delays. |
-| Window rain | Band-limited stereo noise with brief pitched droplet accents. |
-| Deep tide | Low-frequency filtered noise with slowly varying swells. |
+| Study | Eight bars at 68 BPM with soft attacks, overlapping notes, stereo panning and cross-fed delays. |
+| Rain | Band-limited stereo noise with brief pitched droplet accents. |
+| Calm | Low-frequency filtered noise with slowly varying swells. |
+| Jazz | An original eight-bar swing at 90 BPM with electric piano, walking bass and soft brush accents. |
 
 The synthesizer renders 48 kHz stereo samples on demand. The slider changes the gain of these samples alone. No audio files, network stream, microphone, account or external player are required. Playback uses the Windows default output via [NAudio WASAPI](https://www.nuget.org/packages/NAudio.Wasapi/2.2.1) in shared mode. If a device disappears or playback is interrupted, check the Windows output and start the scene again.
 
