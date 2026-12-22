@@ -6,6 +6,8 @@ Select **Focus** for 25 minutes. Start, pause or resume from the same button. Th
 
 With **Break reminders** enabled, completing a Focus session queues a five-minute break, or a fifteen-minute break after every fourth session. Choose Start when ready. Completing either break queues the next Focus session. Each interval ends with a notification request to the host. Disabling break reminders retains the completion request and leaves the finished timer at zero, ready to restart. Custom countdowns never increase the session count. The count and current interval last only until TopBar exits.
 
+When the bar is compact, use the centre button to pause or resume. The square stops and resets a focus timer. During a break, the arrow returns to Focus. If music is playing, the button on the right controls audio separately.
+
 The timer uses elapsed time from a monotonic clock. A delayed dispatcher callback recalculates the remaining duration instead of subtracting one second per callback. It does not wake a sleeping computer. Notifications due during sleep can be delivered only after Windows resumes and the dispatcher runs again.
 
 ## Sound scenes

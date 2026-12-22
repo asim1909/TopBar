@@ -2,7 +2,15 @@
 
 ## Playback
 
-TopBar follows the current [Windows media session](https://learn.microsoft.com/uwp/api/windows.media.control.globalsystemmediatransportcontrolssessionmanager). Start a song or a video that appears in the Windows media controls. If several apps publish sessions, select **Switch player** to cycle through them. The selection lasts until that session closes or the overlay is hidden. Apps can publish multiple sessions with the same source label.
+Start a song in Spotify, YouTube Music or another compatible player. TopBar listens for [Windows media sessions](https://learn.microsoft.com/uwp/api/windows.media.control.globalsystemmediatransportcontrolssessionmanager). It needs no streaming service login, browser extension or direct access to open tabs.
+
+- **Auto · Follow playback** prefers the current Windows session when it is playing. If it is paused, TopBar keeps the previous player if it is playing, then looks for another active session. When all players are paused, the Media panel can still show a player.
+- **Pinned** keeps a selected session even while it is paused. Open the source menu to return to Auto. Closing that session, hiding TopBar or disabling Media also clears the pin. Players with the same name are numbered in the menu.
+- **Compact controls** show previous, play or pause, and next. Pausing here briefly keeps a resume button available when the same session stays selected. With a focus timer running, click the track to expand Media or use the separate music button. Without a timer, a soundscape and a playing app share priority. Put Media ahead of Soundscapes in Settings to prefer the app.
+
+### Missing a song?
+
+Check that Windows shows the player in its own media controls, then open **Media** and check for a pinned source. YouTube Music and other web players can appear under Chrome, Edge, Firefox or Brave. A browser name alone cannot identify a site. If the player publishes no session, use the controls in that player.
 
 Windows decides which sessions TopBar can see. Some browsers, private tabs, protected content and players expose limited information. Previous, play, pause and next follow the capabilities reported by the selected player. The playback bar appears only for a timeline with a positive duration. The position between updates is an estimate based on the reported timestamp and playback rate. A paused player stays at its reported position.
 
@@ -22,7 +30,7 @@ Volume, microphone and brightness changes affect Windows immediately and can per
 
 The two panels share a dispatcher-owned `MediaHub`. Player and endpoint events drive updates. The one-second visual progress timer runs only while a visible player has a valid, playing timeline. Display driver calls run off the UI thread and slider changes are coalesced. Hiding the overlay disconnects endpoints and the current player. Exiting releases callbacks.
 
-The timeline tests use explicit timestamps and make no changes to the computer. For live verification use a test desktop with permission to adjust the devices. Record the original volume, microphone mute and brightness first. Restore each value after testing.
+The routing tests cover source labels, playing and paused players, pinning and missing sessions. Timeline tests use explicit timestamps. These tests make no changes to the computer. For live verification use a test desktop with permission to adjust the devices. Record the original volume, microphone mute and brightness first. Restore each value after testing.
 
 1. Start two compatible players. Switch players during track changes and confirm the cover, controls and title remain in sync. Close the selected player.
 2. Try a paused track, a live stream without duration and a player that disables skipping. Verify the corresponding timeline and control states.

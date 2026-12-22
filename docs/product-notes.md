@@ -4,7 +4,7 @@
 
 TopBar is a small Windows 11 utility that sits at the top centre of the desktop. The first design study uses local time and date to explore a practical question. Can a glanceable control earn a place above a maximised window without getting in the way of the person using it?
 
-**Evidence status** — This is a design proposal and evaluation plan for Phases 0 and 1. No interview, observation, competitor comparison or usability result has been collected for this study. Build checks and performance measurements answer separate engineering questions.
+**Scope** — These notes preserve the initial clock study and evaluation plan. See the [current preview](../README.md) for the full set of panels. No interview, observation, competitor comparison or usability result has been collected for this study. Build checks and performance measurements answer separate engineering questions.
 
 ## Who might benefit
 
@@ -48,7 +48,7 @@ stateDiagram-v2
     Expanded --> Idle : Collapse or click outside
 ```
 
-**Priorities** — First protect the underlying workspace, including focus, click targets and a reliable way to exit. Then assess legibility and whether compact and expanded views each justify their footprint. Refine timing and decorative details after those paths work. Media, personalised widgets and automated activities remain outside this review. Phase 2 needs explicit approval of the visual design and interaction behaviour.
+**Priorities** — First protect the underlying workspace, including focus, click targets and a reliable way to exit. Then assess legibility and whether compact and expanded views each justify their footprint. Refine timing and decorative details after those paths work. This initial study covers the clock and overlay. Review the later media and productivity panels separately.
 
 ## Visual and accessibility criteria
 

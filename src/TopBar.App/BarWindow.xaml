@@ -95,18 +95,18 @@
                     <TextBlock Grid.Column="2" Text="&#xE70D;" FontSize="11" FontFamily="Segoe Fluent Icons" HorizontalAlignment="Right"/>
                     <Border x:Name="LiveProgress" Grid.ColumnSpan="3" HorizontalAlignment="Left" Height="2" CornerRadius="1" Background="{DynamicResource Accent}" VerticalAlignment="Bottom"/>
                 </Grid>
-                <Grid x:Name="Transport" Width="258" Visibility="Collapsed">
+                <Grid x:Name="Transport" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="34"/>
                         <ColumnDefinition/>
-                        <ColumnDefinition Width="110"/>
+                        <ColumnDefinition Width="74"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="36"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="MiniGlyph" FontFamily="Segoe Fluent Icons" Foreground="{DynamicResource Accent}"
                                FontSize="18" VerticalAlignment="Center" IsHitTestVisible="False"/>
                     <Border x:Name="MiniCover" CornerRadius="6" Width="27" Height="27" HorizontalAlignment="Left"
-                            IsHitTestVisible="False">
-
-                    </Border>
+                            IsHitTestVisible="False"/>
                     <Path x:Name="CoffeeCup" Stroke="{DynamicResource Accent}" StrokeThickness="1.5"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                           Data="M1,8 H17 V12 C17,21 1,21 1,12 Z M17,9 H19 A3,3 0 0 1 19,15 H17 M1,22 H18 M6,5 C2,2 9,3 6,0 M12,5 C8,2 15,3 12,0"
@@ -116,16 +116,48 @@
                         <TextBlock x:Name="MiniTitle" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" FontSize="13"/>
                         <TextBlock x:Name="MiniDetail" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" FontSize="11"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center">
                         <local:FeedbackButton x:Name="MiniLeft" Click="CompactLeft" Style="{StaticResource Action}"
                                               Width="32" Height="32" FontSize="13" Background="Transparent"/>
                         <local:FeedbackButton x:Name="MiniPlay" Click="CompactToggle" Style="{StaticResource Action}"
                                               Width="32" Height="32" FontSize="14" Margin="4,0" Background="{DynamicResource Accent}"
                                               Foreground="{DynamicResource AccentInk}"/>
-                        <local:FeedbackButton x:Name="MiniRight" Click="CompactRight" Style="{StaticResource Action}"
-                                              Width="32" Height="32" FontSize="14" Background="Transparent"/>
                     </StackPanel>
-                    <Border x:Name="MiniProgress" Grid.ColumnSpan="3" Height="2" HorizontalAlignment="Left" Margin="0,0,0,-4"
+                    <Button x:Name="Companion" Grid.Column="3" Visibility="Collapsed" Click="OpenCompanion"
+                            Width="166" Height="34" Padding="0" Cursor="Hand" Foreground="{DynamicResource Primary}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Surface" CornerRadius="8" Background="Transparent">
+                                    <ContentPresenter VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Surface" Property="Background" Value="{DynamicResource Inset}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                        <Setter TargetName="Surface" Property="BorderThickness" Value="1"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Grid Width="166">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="12"/><ColumnDefinition Width="35"/><ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Border Height="20" Width="1" Background="{DynamicResource Track}"/>
+                            <TextBlock Grid.Column="1" FontFamily="Segoe Fluent Icons" FontSize="16" Text="&#xE8D6;"
+                                       HorizontalAlignment="Center" Foreground="{DynamicResource Accent}"/>
+                            <Border Grid.Column="1" x:Name="CompanionCover" Height="28" Width="28" CornerRadius="6"/>
+                            <StackPanel Grid.Column="2" Margin="3,0,3,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="CompanionTitle" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" FontSize="12.5"/>
+                                <TextBlock x:Name="CompanionSource" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" FontSize="11"/>
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <local:FeedbackButton Grid.Column="4" x:Name="MiniRight" Click="CompactRight" Style="{StaticResource Action}"
+                                          Width="32" Height="32" FontSize="14" Background="Transparent"/>
+                    <Border x:Name="MiniProgress" Grid.ColumnSpan="5" Height="2" HorizontalAlignment="Left" Margin="0,0,0,-4"
                             VerticalAlignment="Bottom" CornerRadius="1" Background="{DynamicResource Accent}" IsHitTestVisible="False"/>
                 </Grid>
             </Grid>

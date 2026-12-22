@@ -43,11 +43,17 @@ public partial class BarWindow
         _fullscreen.Tick += (_, _) => EvaluateVisibility();
         _powerPoll.Tick += (_, _) => ReadPower();
         _noticeTimer.Tick += (_, _) => ClearNotice();
+        _resumeTimeout.Tick += (_, _) =>
+        {
+            _resumeTimeout.Stop();
+            _keepPlayer = false;
+            RefreshActivity();
+        };
         _hideTimer.Tick += (_, _) =>
         {
             _hideTimer.Stop();
             if (!_editing && !Options.IsOpen && !Shell.IsMouseOver &&
-                _bar.State == BarState.Idle && _notice == null && !_dragging)
+                _bar.State == BarState.Idle && _notice == null && _lead == null && !_dragging)
                 _bar.Hide();
         };
         ReadPower();
@@ -118,7 +124,7 @@ public partial class BarWindow
             or nameof(FocusHub.IsBreak) or nameof(FocusHub.BreakReady)
             or nameof(FocusHub.SceneName) or nameof(FocusHub.IsPlaying))) return;
         if (sender == _media && e.PropertyName is not (nameof(MediaHub.IsPlaying) or nameof(MediaHub.Title)
-            or nameof(MediaHub.Artist) or nameof(MediaHub.Artwork) or nameof(MediaHub.HasSession)
+            or nameof(MediaHub.Player) or nameof(MediaHub.Artist) or nameof(MediaHub.Artwork) or nameof(MediaHub.HasSession)
             or nameof(MediaHub.CanToggle) or nameof(MediaHub.CanSkip) or nameof(MediaHub.CanGoBack))) return;
         if (sender == _productivity && e.PropertyName != nameof(ProductivityHub.FileCount)) return;
         RefreshActivity();
@@ -133,9 +139,13 @@ public partial class BarWindow
             var label = _focus.BreakReady ? "Start break" : _focus.IsPaused ? "Paused" : _focus.ModeLabel;
             active.Add(new(Widget.Focus, _focus.Remaining, label, 3, _focus.Progress));
         }
-        if (!_media.HasSession) _keepPlayer = false;
-        if (_media.IsPlaying || (_keepPlayer && _media.HasSession))
-            active.Add(new(Widget.Media, _media.Title, _media.Artist, 2));
+        if (!_media.HasSession || _media.IsPlaying)
+        {
+            _keepPlayer = false;
+            _resumeTimeout.Stop();
+        }
+        if (ShowDesktopMusic)
+            active.Add(new(Widget.Media, SongName, SongByline, _media.IsPlaying ? 2 : 1));
         if (_focus.IsPlaying)
             active.Add(new(Widget.Sound, _focus.SceneName, "Soundscape", 2));
         if (_productivity.FileCount > 0)
@@ -152,7 +162,7 @@ public partial class BarWindow
         LiveProgress.Width = _notice == null ? Math.Clamp(_lead?.Progress ?? 0, 0, 1) * 204 : 0;
         UpdateTransport(_notice == null ? _lead : null);
         PrimaryAction.Visibility = _lead != null || _navigation.ContainsKey(Widget.Focus) ? Visibility.Visible : Visibility.Hidden;
-        PrimaryAction.Content = _lead == null ? "Start a focus session" : $"{_lead.Heading}   ·   {_lead.Detail}";
+        PrimaryAction.Content = _lead == null ? "Start a focus session" : $"Open {Labels[(int)_lead.Page]}";
         foreach (var (page, button) in _navigation)
             if (page != _selected)
                 button.SetResourceReference(ForegroundProperty, active.Any(a => a.Page == page) ? "Accent" : "Muted");
@@ -172,7 +182,7 @@ public partial class BarWindow
             _painted = visual;
         }
         Notice.Visibility = _notice != null && state == BarState.Expanded ? Visibility.Visible : Visibility.Collapsed;
-        if (_settings.AutoHide && state == BarState.Idle && !_hideTimer.IsEnabled && _notice == null)
+        if (_settings.AutoHide && state == BarState.Idle && !_hideTimer.IsEnabled && _notice == null && _lead == null)
             _hideTimer.Start();
     }
 
@@ -232,7 +242,8 @@ public partial class BarWindow
     private void Wheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
     {
         if ((_bar.State == BarState.Expanded && _selected is Widget.Quick or Widget.Media)
-            || (_bar.State != BarState.Expanded && _lead?.Page == Widget.Media))
+            || (_bar.State != BarState.Expanded && (_transportPage == Widget.Media ||
+                _companionPage == Widget.Media && Companion.IsMouseOver)))
         {
             _media.AdjustVolume(Math.Sign(e.Delta) * 2);
             e.Handled = true;
@@ -281,6 +292,7 @@ public partial class BarWindow
     private void DisposePanels()
     {
         _disposed = true;
+        _resumeTimeout.Stop();
         _noticeTimer.Stop();
         _powerPoll.Stop();
         _hideTimer.Stop();

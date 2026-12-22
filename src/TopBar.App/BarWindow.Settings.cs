@@ -70,7 +70,8 @@ public partial class BarWindow
         BuildNavigation();
         Position();
         EvaluateVisibility();
-        _fullscreen.IsEnabled = _settings.HideFullscreen || _settings.AutoHide;
+        _fullscreen.IsEnabled = _settings.HideFullscreen;
+        if (!_settings.AutoHide) _hideTimer.Stop();
         _media.SetMediaEnabled(!_settings.Disabled.Contains(Widget.Media));
         _media.SetVisible(IsVisible && (!_settings.Disabled.Contains(Widget.Media) || !_settings.Disabled.Contains(Widget.Quick)));
         RefreshActivity();

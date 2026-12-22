@@ -42,6 +42,7 @@ public sealed partial class MediaHub : ObservableObject, IDisposable
     public ImageSource? Artwork { get; private set => SetProperty(ref field, value); }
     public bool IsPlaying { get; private set => SetProperty(ref field, value); }
     public bool HasSession { get; private set => SetProperty(ref field, value); }
+    public string SourceMode { get; private set => SetProperty(ref field, value); } = "Auto";
     public bool CanSwitch { get; private set => SetProperty(ref field, value); }
     public bool CanToggle { get; private set => SetProperty(ref field, value); }
     public bool CanSkip { get; private set => SetProperty(ref field, value); }
@@ -69,8 +70,9 @@ public sealed partial class MediaHub : ObservableObject, IDisposable
     private void DisconnectPlayer()
     {
         DetachPlayer();
-        _sessions = [];
+        ObserveSessions([]);
         _pinned = null;
+        SourceMode = "Auto";
         CanSwitch = false;
         if (_manager is { } manager)
         {
@@ -139,58 +141,118 @@ public sealed partial class MediaHub : ObservableObject, IDisposable
         if (sender == _selected) LoadTrack(sender);
     });
 
-    private void PlaybackChanged(Session sender, object args) => Dispatch(() =>
+    private void TimelineChanged(Session sender, object args) => Dispatch(() =>
     {
         if (sender == _selected) RefreshPlayback();
     });
 
+    private void PlaybackChanged(Session sender, object args) => Dispatch(() =>
+    {
+        if (_sessions.Contains(sender)) RoutePlayer();
+    });
+
+    // Listen to every player, including paused sessions. A browser may start playing
+    // without Windows changing its current session, or while another app is pinned.
+    private void ObserveSessions(Session[] next)
+    {
+        foreach (var previous in _sessions.Except(next))
+            IgnoreUnavailable(() => previous.PlaybackInfoChanged -= PlaybackChanged);
+        foreach (var added in next.Except(_sessions))
+            IgnoreUnavailable(() => added.PlaybackInfoChanged += PlaybackChanged);
+        _sessions = next;
+    }
+
     private void RefreshSessions()
     {
-        if (_manager == null || !_visible) return;
+        if (_manager == null || !_visible || !_mediaEnabled) return;
         try
         {
-            _sessions = _manager.GetSessions().ToArray();
-            CanSwitch = _sessions.Length > 1;
-            if (_pinned != null && !_sessions.Contains(_pinned)) _pinned = null;
-            var next = _pinned ?? _manager.GetCurrentSession() ?? _sessions.FirstOrDefault();
-            if (next != null && next == _selected)
-            {
-                RefreshPlayback();
-                return;
-            }
-
-            DetachPlayer();
-            if (next == null)
-            {
-                Hint = "Start playback in a compatible app or browser.";
-                return;
-            }
-            _selected = next;
-            HasSession = true;
-            var source = next.SourceAppUserModelId;
-            string friendly = System.IO.Path.GetFileName(source.Split('!')[0]).Split('_')[0];
-            if (friendly.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) friendly = friendly[..^4];
-            Player = string.IsNullOrWhiteSpace(friendly) ? "Media" : friendly;
-            next.PlaybackInfoChanged += PlaybackChanged;
-            next.TimelinePropertiesChanged += PlaybackChanged;
-            next.MediaPropertiesChanged += TrackChanged;
-            RefreshPlayback();
-            LoadTrack(next);
+            ObserveSessions(_manager.GetSessions().ToArray());
+            RoutePlayer();
         }
         catch (Exception e) when (IsDeviceError(e))
         {
+            ObserveSessions([]);
             DetachPlayer();
-            Hint = "Windows could not read this player.";
+            _pinned = null;
+            SourceMode = "Auto";
+            CanSwitch = false;
+            Hint = "Windows could not list the players.";
         }
     }
 
-    [RelayCommand]
-    private void SwitchPlayer()
+    private void RoutePlayer()
     {
-        if (_sessions.Length < 2) return;
-        _pinned = _sessions[(Array.IndexOf(_sessions, _selected) + 1) % _sessions.Length];
-        RefreshSessions();
+        if (_manager == null || !_visible || !_mediaEnabled) return;
+        CanSwitch = _sessions.Length != 0;
+        int pin = Array.IndexOf(_sessions, _pinned);
+        if (pin < 0) _pinned = null;
+        SourceMode = pin < 0 ? "Auto" : "Pinned";
+        int current = -1;
+        try { current = Array.IndexOf(_sessions, _manager.GetCurrentSession()); }
+        catch (Exception e) when (IsDeviceError(e)) { /* Keep the other available players. */ }
+        int choice = PlayerRouting.Choose(_sessions.Select(Playing).ToArray(), pin, current,
+            Array.IndexOf(_sessions, _selected));
+        if (choice < 0)
+        {
+            DetachPlayer();
+            Hint = "Play a song in Spotify, YouTube Music or a browser that shares media with Windows.";
+            return;
+        }
+
+        Session next = _sessions[choice];
+        if (next == _selected)
+        {
+            RefreshPlayback();
+            return;
+        }
+
+        DetachPlayer();
+        _selected = next;
+        Player = PlayerName(next);
+        HasSession = true;
+        Hint = "Reading track details…";
+        IgnoreUnavailable(() => next.TimelinePropertiesChanged += TimelineChanged);
+        IgnoreUnavailable(() => next.MediaPropertiesChanged += TrackChanged);
+        RefreshPlayback();
+        LoadTrack(next);
     }
+
+    private static bool Playing(Session session)
+    {
+        try { return session.GetPlaybackInfo()?.PlaybackStatus == Status.Playing; }
+        catch (Exception e) when (IsDeviceError(e)) { return false; }
+    }
+
+    private static string PlayerName(Session session)
+    {
+        try { return PlayerRouting.Name(session.SourceAppUserModelId); }
+        catch (Exception e) when (IsDeviceError(e)) { return "Media player"; }
+    }
+
+    internal IEnumerable<SourceChoice> Sources()
+    {
+        yield return new SourceChoice(null, "Auto · Follow playback", _pinned == null);
+        var names = _sessions.Select(PlayerName).ToArray();
+        for (int i = 0; i < _sessions.Length; i++)
+        {
+            var name = names[i];
+            if (names.Count(n => n == name) > 1)
+                name += $" ({names.Take(i + 1).Count(n => n == name)})";
+            if (Playing(_sessions[i])) name += " · Playing";
+            yield return new SourceChoice(_sessions[i], name, _sessions[i] == _pinned);
+        }
+    }
+
+    internal void SelectSource(SourceChoice choice)
+    {
+        if (_disposed || !_visible || !_mediaEnabled) return;
+        // The source might have closed while the menu was open.
+        _pinned = choice.Session != null && _sessions.Contains(choice.Session) ? choice.Session : null;
+        RoutePlayer();
+    }
+
+    internal sealed record SourceChoice(Session? Session, string Label, bool Selected);
 
     private async void LoadTrack(Session player)
     {
@@ -292,8 +354,7 @@ public sealed partial class MediaHub : ObservableObject, IDisposable
         _trackLoad?.Cancel();
         if (_selected is { } previous)
         {
-            IgnoreUnavailable(() => previous.PlaybackInfoChanged -= PlaybackChanged);
-            IgnoreUnavailable(() => previous.TimelinePropertiesChanged -= PlaybackChanged);
+            IgnoreUnavailable(() => previous.TimelinePropertiesChanged -= TimelineChanged);
             IgnoreUnavailable(() => previous.MediaPropertiesChanged -= TrackChanged);
         }
         _selected = null;
